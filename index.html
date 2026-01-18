@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>記憶的試煉 - 語法複習</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+    <style>
+        :root {
+            --anime-pink: #FF90B3;
+            --anime-blue: #6FD3FF;
+            --anime-yellow: #FFE58F;
+            --anime-bg: #FFF5F7;
+            --text-dark: #4A4A4A;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--anime-bg);
+            background-image: 
+                radial-gradient(var(--anime-blue) 1px, transparent 1px),
+                radial-gradient(var(--anime-pink) 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            overflow-x: hidden;
+        }
+
+        .anime-title {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            text-shadow: 3px 3px 0px white, 5px 5px 0px var(--anime-pink);
+        }
+
+        .dialogue-box {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid var(--anime-blue);
+            border-radius: 20px;
+            box-shadow: 8px 8px 0px rgba(111, 211, 255, 0.4);
+            position: relative;
+        }
+
+        .dialogue-box::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: 50px;
+            border-width: 20px 20px 0;
+            border-style: solid;
+            border-color: var(--anime-blue) transparent;
+            display: block;
+            width: 0;
+        }
+
+        /* Character Avatar Animation */
+        .avatar-container {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .avatar-container.bounce {
+            transform: translateY(-10px) scale(1.05);
+        }
+        .avatar-container.shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .btn-anime {
+            background: white;
+            border: 3px solid var(--anime-pink);
+            color: var(--anime-pink);
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 4px 4px 0px var(--anime-pink);
+            transform: translate(-2px, -2px);
+        }
+
+        .btn-anime:active {
+            box-shadow: 0px 0px 0px var(--anime-pink);
+            transform: translate(2px, 2px);
+        }
+        
+        .btn-anime:hover {
+            background: var(--anime-pink);
+            color: white;
+        }
+
+        .btn-anime.correct {
+            background: #4ADE80;
+            border-color: #22C55E;
+            color: white;
+            box-shadow: 4px 4px 0px #22C55E;
+        }
+        
+        .btn-anime.wrong {
+            background: #EF4444;
+            border-color: #DC2626;
+            color: white;
+            box-shadow: 4px 4px 0px #DC2626;
+        }
+
+        .draggable-item {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--anime-pink),
+                var(--anime-pink) 10px,
+                #FFB7C5 10px,
+                #FFB7C5 20px
+            );
+        }
+
+        /* SVG Character Styles */
+        .char-face { fill: #FFE4D6; }
+        .char-hair { fill: #3B2D4A; }
+        .char-blush { fill: #FF90B3; opacity: 0.6; }
+        .char-eye { fill: #3B2D4A; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Game Container -->
+    <div id="game-app" class="w-full max-w-2xl relative">
+        
+        <!-- Intro Screen -->
+        <div id="intro-screen" class="flex flex-col items-center justify-center text-center space-y-8 animate-fade-in">
+            <h1 class="text-5xl md:text-6xl anime-title text-pink-500 mb-4">記憶の試煉</h1>
+            <p class="text-xl text-gray-600 bg-white px-6 py-2 rounded-full border-2 border-pink-300">
+                L13~L16 語法複習：想起來
+            </p>
+            
+            <div class="avatar-container w-48 h-48 mx-auto relative mb-4">
+                <!-- Simple SVG Anime Character -->
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg">
+                    <circle cx="100" cy="100" r="90" fill="white" stroke="#FF90B3" stroke-width="4"/>
+                    <!-- Hair Back -->
+                    <path d="M50,80 Q100,20 150,80 L160,150 Q100,180 40,150 Z" class="char-hair"/>
+                    <!-- Face -->
+                    <path d="M60,80 Q100,150 140,80 Q140,50 100,50 Q60,50 60,80" class="char-face"/>
+                    <!-- Bangs -->
+                    <path d="M60,60 Q100,90 140,60 Q120,40 100,40 Q80,40 60,60" class="char-hair"/>
+                    <!-- Eyes Normal -->
+                    <g id="eyes-normal">
+                        <ellipse cx="85" cy="90" rx="8" ry="10" class="char-eye"/>
+                        <ellipse cx="115" cy="90" rx="8" ry="10" class="char-eye"/>
+                        <path d="M80,80 Q85,75 90,80" fill="none" stroke="#3B2D4A" stroke-width="2"/>
+                        <path d="M110,80 Q115,75 120,80" fill="none" stroke="#3B2D4A" stroke-width="2"/>
+                    </g>
+                    <!-- Mouth -->
+                    <path d="M90,120 Q100,130 110,120" fill="none" stroke="#3B2D4A" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Blush -->
+                    <ellipse cx="75" cy="105" rx="8" ry="5" class="char-blush"/>
+                    <ellipse cx="125" cy="105" rx="8" ry="5" class="char-blush"/>
+                </svg>
+            </div>
+
+            <button onclick="startGame()" class="btn-anime text-2xl px-12 py-4 rounded-full">
+                開始挑戰 (Start)
+            </button>
+        </div>
+
+        <!-- Gameplay Screen (Hidden by default) -->
+        <div id="game-screen" class="hidden w-full">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="bg-white px-4 py-2 rounded-xl border-2 border-pink-300 font-bold text-pink-500">
+                    Score: <span id="score-display">0</span>
+                </div>
+                <div class="w-full max-w-xs h-4 bg-white rounded-full border-2 border-pink-300 mx-4 overflow-hidden">
+                    <div id="progress-bar" class="progress-bar-fill h-full w-0"></div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-xl border-2 border-pink-300 font-bold text-blue-400">
+                    Q: <span id="q-num-display">1</span>/10
+                </div>
+            </div>
+
+            <!-- Character & Dialogue Area -->
+            <div class="flex flex-col md:flex-row items-end md:items-center mb-8 gap-4">
+                <!-- Character Avatar (Smaller) -->
+                <div class="avatar-container w-24 h-24 md:w-32 md:h-32 flex-shrink-0" id="game-avatar">
+                     <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <circle cx="100" cy="100" r="90" fill="white" stroke="#FF90B3" stroke-width="4"/>
+                        <path d="M50,80 Q100,20 150,80 L160,150 Q100,180 40,150 Z" class="char-hair"/>
+                        <path d="M60,80 Q100,150 140,80 Q140,50 100,50 Q60,50 60,80" class="char-face"/>
+                        <path d="M60,60 Q100,90 140,60 Q120,40 100,40 Q80,40 60,60" class="char-hair"/>
+                        <g id="avatar-eyes">
+                            <!-- Eyes will be changed by JS -->
+                            <ellipse cx="85" cy="90" rx="8" ry="10" class="char-eye"/>
+                            <ellipse cx="115" cy="90" rx="8" ry="10" class="char-eye"/>
+                        </g>
+                        <path id="avatar-mouth" d="M90,120 Q100,130 110,120" fill="none" stroke="#3B2D4A" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="75" cy="105" rx="8" ry="5" class="char-blush"/>
+                        <ellipse cx="125" cy="105" rx="8" ry="5" class="char-blush"/>
+                    </svg>
+                </div>
+                
+                <!-- Dialogue Box (Question) -->
+                <div class="dialogue-box flex-grow p-6 min-h-[120px] flex items-center">
+                    <p id="question-text" class="text-xl md:text-2xl font-bold text-gray-700 w-full text-center md:text-left">
+                        載入中...
+                    </p>
+                    <div id="feedback-text" class="absolute top-[-15px] left-4 bg-yellow-300 text-yellow-800 px-3 py-1 rounded-full text-sm font-bold hidden transform -rotate-2 shadow-sm border border-yellow-500">
+                        正確！
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interaction Area -->
+            <div id="interaction-area" class="w-full space-y-4">
+                <!-- Dynamic Content Here -->
+            </div>
+
+            <!-- Next Button (Hidden initially) -->
+            <div class="mt-8 text-center h-16">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden btn-anime text-xl px-8 py-3 rounded-full bg-blue-50 border-blue-400 text-blue-500 hover:bg-blue-400">
+                    下一題 (Next) ➜
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden flex flex-col items-center justify-center text-center animate-fade-in p-6 bg-white bg-opacity-90 rounded-3xl border-4 border-pink-400 shadow-xl max-w-lg mx-auto mt-10">
+            <h2 class="text-4xl font-bold text-pink-500 mb-2">挑戰結束！</h2>
+            <div class="text-6xl font-black text-yellow-500 my-4" id="final-rank">S</div>
+            <p class="text-2xl text-gray-700 mb-6">得分: <span id="final-score">0</span> / 100</p>
+            <p id="final-comment" class="text-gray-600 mb-8 italic">"太厲害了！"</p>
+            <button onclick="location.reload()" class="btn-anime text-xl px-8 py-3 rounded-full">
+                再玩一次 (Play Again)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Game Data covering L13-16 with focus on "想起來"
+        const questions = [
+            {
+                type: "choice",
+                question: "我看著這張舊照片，忽然____這是在哪裡拍的。",
+                options: ["想起來", "想出來", "想下來", "想過來"],
+                answer: 0,
+                hint: "L14生詞：表示恢復記憶 (Recall)"
+            },
+            {
+                type: "scramble",
+                question: "重組句子 (L13生詞：筆電、密碼)",
+                parts: ["筆電", "的", "我", "想不起來", "密碼", "了"],
+                answer: "我想不起來筆電的密碼了",
+                hint: "Subject + Verb Phrase + Object"
+            },
+            {
+                type: "fill",
+                question: "填空：要不是你提醒我，我就____今天要交作業。(請使用「想起來」的否定形式)",
+                answer: "想不起來",
+                hint: "Cannot recall (four characters)"
+            },
+            {
+                type: "choice",
+                question: "L15孔子：看到這位偉大的老師，我就____他說過的道理。",
+                options: ["看起來", "想起來", "聽起來", "做起來"],
+                answer: 1,
+                hint: "Seeing X makes me recall Y."
+            },
+            {
+                type: "scramble",
+                question: "重組句子 (L13語法：不管...都...)",
+                parts: ["都", "他的", "不管", "想不起來", "我", "怎麼想", "名字"],
+                // Updated to support multiple correct answers
+                answer: ["不管我怎麼想都想不起來他的名字", "我不管怎麼想都想不起來他的名字"],
+                hint: "不管 + Condition, + Result"
+            },
+            {
+                type: "choice",
+                question: "這個單字我們上週才學過，你____嗎？(Potential complement)",
+                options: ["想得起來", "想得出來", "想得過來", "想得回去"],
+                answer: 0,
+                hint: "Can you recall it? (Ability)"
+            },
+            {
+                type: "fill",
+                question: "填空：聽到這首L16的傳統歌曲，讓我____了小時候在鄉下的生活。",
+                answer: "想起來",
+                hint: "Recalled (three characters)"
+            },
+            {
+                type: "choice",
+                question: "L13生詞：你把「保證書」放在哪裡了？你____嗎？",
+                options: ["想得起來", "想得到", "想得完", "想得開"],
+                answer: 0,
+                hint: "Can you remember/recall?"
+            },
+            {
+                type: "scramble",
+                question: "重組句子 (L14生詞：年夜飯)",
+                parts: ["看見", "想起來", "我就", "水餃", "奶奶包的", "年夜飯"],
+                answer: "看見年夜飯我就想起來奶奶包的水餃",
+                hint: "Trigger (Seeing dumplings) -> Result (Recall dinner)"
+            },
+            {
+                type: "choice",
+                question: "L16生詞：收到這張邀請卡，讓我____他也曾經邀請我去參加世界文化日。",
+                options: ["想起來", "記下來", "寫下來", "存起來"],
+                answer: 0,
+                hint: "Recall a memory triggered by the card."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let userParts = []; // For scramble games
+
+        // UI Elements
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const interactionArea = document.getElementById('interaction-area');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackText = document.getElementById('feedback-text');
+        const avatarContainer = document.getElementById('game-avatar');
+        
+        // Avatar Expressions
+        const avatarEyes = document.getElementById('avatar-eyes');
+        const avatarMouth = document.getElementById('avatar-mouth');
+
+        const happyEyes = `<path d="M75,90 Q85,80 95,90" fill="none" stroke="#3B2D4A" stroke-width="3" stroke-linecap="round"/><path d="M105,90 Q115,80 125,90" fill="none" stroke="#3B2D4A" stroke-width="3" stroke-linecap="round"/>`;
+        const sadEyes = `<path d="M78,85 L92,95 M78,95 L92,85" stroke="#3B2D4A" stroke-width="2"/><path d="M108,85 L122,95 M108,95 L122,85" stroke="#3B2D4A" stroke-width="2"/>`;
+        const normalEyes = `<ellipse cx="85" cy="90" rx="8" ry="10" class="char-eye"/><ellipse cx="115" cy="90" rx="8" ry="10" class="char-eye"/>`;
+
+        function setAvatar(mood) {
+            if (mood === 'happy') {
+                avatarEyes.innerHTML = happyEyes;
+                avatarMouth.setAttribute('d', 'M90,120 Q100,135 110,120'); // Smile
+                avatarContainer.classList.add('bounce');
+                setTimeout(() => avatarContainer.classList.remove('bounce'), 500);
+            } else if (mood === 'sad') {
+                avatarEyes.innerHTML = sadEyes;
+                avatarMouth.setAttribute('d', 'M90,130 Q100,120 110,130'); // Frown
+                avatarContainer.classList.add('shake');
+                setTimeout(() => avatarContainer.classList.remove('shake'), 500);
+            } else {
+                avatarEyes.innerHTML = normalEyes;
+                avatarMouth.setAttribute('d', 'M90,120 Q100,130 110,120'); // Neutral
+            }
+        }
+
+        function startGame() {
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('q-num-display').innerText = currentQ + 1;
+            document.getElementById('progress-bar').style.width = `${((currentQ) / 10) * 100}%`;
+            
+            questionText.innerText = q.question;
+            interactionArea.innerHTML = '';
+            
+            nextBtn.classList.remove('block');
+            nextBtn.classList.add('hidden');
+            
+            feedbackText.classList.add('hidden');
+            setAvatar('normal');
+
+            if (q.type === 'choice') {
+                renderChoice(q);
+            } else if (q.type === 'fill') {
+                renderFill(q);
+            } else if (q.type === 'scramble') {
+                renderScramble(q);
+            }
+        }
+
+        function renderChoice(q) {
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-anime w-full py-4 rounded-xl text-lg text-left px-6';
+                btn.innerText = opt;
+                btn.onclick = () => checkChoice(index, btn);
+                grid.appendChild(btn);
+            });
+            interactionArea.appendChild(grid);
+        }
+
+        function checkChoice(selectedIndex, btn) {
+            if (nextBtn.classList.contains('block')) return; // Already answered
+
+            const q = questions[currentQ];
+            const buttons = interactionArea.getElementsByTagName('button');
+            
+            if (selectedIndex === q.answer) {
+                btn.classList.add('correct');
+                handleCorrect();
+            } else {
+                btn.classList.add('wrong');
+                // Highlight correct one
+                buttons[q.answer].classList.add('correct');
+                handleWrong(q);
+            }
+            // Disable all
+            for(let b of buttons) b.onclick = null;
+            nextBtn.classList.remove('hidden');
+            nextBtn.classList.add('block');
+        }
+
+        function renderFill(q) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex flex-col space-y-4';
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = '請在此輸入答案...';
+            input.className = 'w-full border-4 border-blue-200 rounded-xl p-4 text-xl outline-none focus:border-pink-400 transition-colors';
+            
+            const submitBtn = document.createElement('button');
+            submitBtn.innerText = "確認 (Submit)";
+            submitBtn.className = 'btn-anime self-end px-8 py-2 rounded-lg';
+            
+            submitBtn.onclick = () => {
+                const val = input.value.trim();
+                if (!val) return;
+                
+                if (val === q.answer) {
+                    input.classList.add('border-green-400', 'bg-green-50');
+                    handleCorrect();
+                } else {
+                    input.classList.add('border-red-400', 'bg-red-50');
+                    handleWrong(q);
+                    input.value += ` (答案: ${q.answer})`;
+                }
+                submitBtn.disabled = true;
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.add('block');
+            };
+
+            wrapper.appendChild(input);
+            wrapper.appendChild(submitBtn);
+            interactionArea.appendChild(wrapper);
+        }
+
+        function renderScramble(q) {
+            userParts = []; // Reset answer
+            // Shuffle parts shallow copy
+            let shuffled = [...q.parts].sort(() => Math.random() - 0.5);
+
+            const container = document.createElement('div');
+            container.className = 'space-y-6';
+
+            // Answer Box
+            const answerBox = document.createElement('div');
+            answerBox.className = 'min-h-[60px] bg-white border-2 border-dashed border-gray-300 rounded-xl p-2 flex flex-wrap gap-2 items-center justify-center';
+            answerBox.id = 'scramble-answer-box';
+
+            // Options Box
+            const optionsBox = document.createElement('div');
+            optionsBox.className = 'flex flex-wrap gap-2 justify-center';
+
+            // Handlers for moving chips safely
+            const moveToAnswer = (chip, part) => {
+                if (chip.parentNode === optionsBox) {
+                    optionsBox.removeChild(chip);
+                    answerBox.appendChild(chip);
+                    userParts.push(part);
+                    
+                    // Rebind onclick to move back logic
+                    chip.onclick = () => moveToOption(chip, part);
+                }
+            };
+
+            const moveToOption = (chip, part) => {
+                if (chip.parentNode === answerBox) {
+                    answerBox.removeChild(chip);
+                    optionsBox.appendChild(chip);
+                    
+                    // Remove one instance of the word from userParts
+                    const idx = userParts.lastIndexOf(part);
+                    if (idx > -1) {
+                        userParts.splice(idx, 1);
+                    }
+
+                    // Rebind onclick to move forward logic
+                    chip.onclick = () => moveToAnswer(chip, part);
+                }
+            };
+            
+            shuffled.forEach(part => {
+                const chip = document.createElement('div');
+                chip.className = 'btn-anime px-4 py-2 rounded-lg cursor-pointer text-sm md:text-base draggable-item';
+                chip.innerText = part;
+                
+                // Initial bind
+                chip.onclick = () => moveToAnswer(chip, part);
+                
+                optionsBox.appendChild(chip);
+            });
+
+            const checkBtn = document.createElement('button');
+            checkBtn.innerText = "檢查排序 (Check)";
+            checkBtn.className = 'btn-anime w-full py-3 rounded-xl mt-4';
+            checkBtn.onclick = () => {
+                const userSentence = userParts.join("");
+                
+                // New logic: Support array of correct answers or single string
+                let isCorrect = false;
+                if (Array.isArray(q.answer)) {
+                    isCorrect = q.answer.includes(userSentence);
+                } else {
+                    isCorrect = userSentence === q.answer;
+                }
+
+                if (isCorrect) {
+                    answerBox.classList.add('border-green-500', 'bg-green-50');
+                    handleCorrect();
+                } else {
+                    answerBox.classList.add('border-red-500', 'bg-red-50');
+                    handleWrong(q);
+                    // Show correct answer(s)
+                    const corP = document.createElement('p');
+                    corP.className = 'text-red-500 font-bold mt-2 text-center';
+                    // If multiple answers, show the first one as reference
+                    const displayAns = Array.isArray(q.answer) ? q.answer[0] : q.answer;
+                    corP.innerText = `參考答案: ${displayAns}`;
+                    container.appendChild(corP);
+                }
+                checkBtn.disabled = true;
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.add('block');
+                // Disable interactions
+                Array.from(answerBox.children).forEach(c => c.onclick = null);
+                Array.from(optionsBox.children).forEach(c => c.onclick = null);
+            };
+
+            container.appendChild(answerBox);
+            container.appendChild(optionsBox);
+            container.appendChild(checkBtn);
+            interactionArea.appendChild(container);
+        }
+
+        function handleCorrect() {
+            score += 10;
+            document.getElementById('score-display').innerText = score;
+            feedbackText.innerText = "正解！(Correct!)";
+            feedbackText.className = "absolute top-[-25px] left-4 bg-green-100 text-green-700 border-2 border-green-400 px-4 py-1 rounded-full text-lg font-bold block transform -rotate-3 shadow-lg z-10 animate-bounce";
+            setAvatar('happy');
+        }
+
+        function handleWrong(q) {
+            feedbackText.innerText = "可惜... (Wrong)";
+            feedbackText.className = "absolute top-[-25px] left-4 bg-red-100 text-red-700 border-2 border-red-400 px-4 py-1 rounded-full text-lg font-bold block transform rotate-3 shadow-lg z-10";
+            setAvatar('sad');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            // Animation for score counting could go here
+            document.getElementById('final-score').innerText = score;
+            
+            let rank = 'F';
+            let comment = "";
+            let color = "text-gray-500";
+
+            if (score === 100) { rank = 'SSS'; comment = "完美！這就是L13-16的全部實力嗎？"; color="text-yellow-500"; }
+            else if (score >= 90) { rank = 'S'; comment = "太強了！語法大師！"; color="text-yellow-400"; }
+            else if (score >= 80) { rank = 'A'; comment = "非常好！想起來了嗎？"; color="text-pink-500"; }
+            else if (score >= 60) { rank = 'B'; comment = "不錯喔，再複習一下會更好！"; color="text-blue-500"; }
+            else { rank = 'C'; comment = "沒關係，多練習幾次就會「想起來」了！"; color="text-gray-600"; }
+
+            const rankEl = document.getElementById('final-rank');
+            rankEl.innerText = rank;
+            rankEl.className = `text-8xl font-black my-6 ${color} drop-shadow-lg`;
+            document.getElementById('final-comment').innerText = comment;
+        }
+    </script>
+</body>
+</html>
